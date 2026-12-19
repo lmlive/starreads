@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StarReads · 小星分级绘本馆</title>
+  <style>
+    :root {
+      --bg: #FFFBF2;
+      --card: #FFFFFF;
+      --primary: #FF7A3D;
+      --primary-dark: #E85D22;
+      --secondary: #3B82F6;
+      --accent: #FBBF24;
+      --green: #10B981;
+      --purple: #8B5CF6;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #F3E8D2;
+      --shadow: 0 10px 25px -5px rgba(180, 120, 60, 0.12), 0 4px 10px -4px rgba(180, 120, 60, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 251, 242, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FF9A3C, #FF5E62);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(255, 122, 61, 0.35);
+    }
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #1F2937;
+    }
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF3C7;
+      color: #B45309;
+      border: 2px solid #FDE68A;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #FF8A3D, #FF5F3D);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 106, 61, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-soft {
+      background: #FFF;
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .btn-soft:hover { border-color: #FDBA74; background: #FFF7ED; }
+    .btn-blue {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 2px solid #BFDBFE;
+    }
+    .btn-green {
+      background: #ECFDF5;
+      color: #047857;
+      border: 2px solid #A7F3D0;
+    }
+    .btn-purple {
+      background: #F5F3FF;
+      color: #6D28D9;
+      border: 2px solid #DDD6FE;
+    }
+    .btn-danger {
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 2px solid #FECACA;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #FFF3D6 0%, #FFE4CC 50%, #E0F2FE 100%);
+      border: 2px solid #FDE68A;
+      border-radius: 24px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #1E293B;
+    }
+    .hero p {
+      font-size: 14px;
+      color: #475569;
+      max-width: 600px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.85);
+      border-radius: 16px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 84px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .stat-num { font-size: 20px; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Level Tabs */
+    .level-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .level-tab {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #FFF;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .level-tab.active {
+      background: var(--primary);
+      color: #FFF;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(255, 122, 61, 0.3);
+    }
+
+    /* Books Grid */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .book-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .book-card:hover {
+      transform: translateY(-5px);
+      border-color: #FDBA74;
+      box-shadow: 0 18px 30px -8px rgba(234, 88, 12, 0.18);
+    }
+    .book-cover {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #F8FAFC;
+    }
+    .book-cover svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .level-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+    }
+    .lv-aa { background: #10B981; }
+    .lv-A { background: #3B82F6; }
+    .lv-B { background: #F59E0B; }
+    .lv-C { background: #8B5CF6; }
+
+    .done-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #FEF3C7;
+      color: #B45309;
+      border: 2px solid #FCD34D;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .book-info {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .book-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 2px;
+    }
+    .book-cn {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .book-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: #F3F4F6;
+      color: #4B5563;
+    }
+    .tag-phonics { background: #EEF2FF; color: #4338CA; }
+    .tag-ai { background: #FCE7F3; color: #BE185D; }
+
+    /* Reader View */
+    .reader-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .reader-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .reader-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .reader-title-group h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #F3E8D2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF9A3C, #FF5E62);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .book-stage {
+      background: #FFF;
+      border-radius: 28px;
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .stage-art {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #F8FAFC;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .stage-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .page-pill {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      background: rgba(17, 24, 39, 0.72);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .stage-text-area {
+      padding: 24px 26px 20px;
+      text-align: center;
+      border-top: 2px solid #F8F0E0;
+    }
+    .sentence-box {
+      font-size: clamp(22px, 3.6vw, 32px);
+      font-weight: 800;
+      color: #1E293B;
+      line-height: 1.55;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 8px;
+    }
+    .word-token {
+      padding: 2px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s, color 0.15s;
+      border-bottom: 3px dashed transparent;
+    }
+    .word-token:hover {
+      background: #FEF3C7;
+      border-bottom-color: #F59E0B;
+      transform: translateY(-2px);
+    }
+    .word-token.speaking {
+      background: #FFEDD5;
+      color: #EA580C;
+      transform: scale(1.06);
+    }
+    .cn-translation {
+      font-size: 15px;
+      color: var(--muted);
+      min-height: 24px;
+      margin-bottom: 16px;
+    }
+    .cn-hidden {
+      filter: blur(5px);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    /* Phonics Popover Card */
+    .phonics-card {
+      background: #F5F3FF;
+      border: 2px solid #DDD6FE;
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin: 0 auto 16px;
+      max-width: 520px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      text-align: left;
+      animation: popIn 0.18s ease;
+    }
+    .phonics-card.show { display: flex; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .phonics-chunks {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .p-chunk {
+      background: #FFF;
+      border: 2px solid #C4B5FD;
+      color: #5B21B6;
+      font-weight: 900;
+      font-size: 20px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      position: relative;
+    }
+    .p-chunk.digraph {
+      border-color: #F59E0B;
+      color: #B45309;
+      background: #FFFBEB;
+    }
+    .p-chunk small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 22px;
+      background: #FFFBF5;
+      border-top: 2px solid #F3E8D2;
+      flex-wrap: wrap;
+    }
+    .controls-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .rec-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #EF4444;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.25; } }
+
+    /* Quiz View */
+    .quiz-card {
+      background: #FFF;
+      border-radius: 26px;
+      border: 3px solid var(--border);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .quiz-q {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    .quiz-q-cn {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .quiz-opt {
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 2px solid #E5E7EB;
+      background: #F9FAFB;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #93C5FD;
+      background: #EFF6FF;
+    }
+    .quiz-opt.correct {
+      border-color: #10B981;
+      background: #ECFDF5;
+      color: #065F46;
+    }
+    .quiz-opt.wrong {
+      border-color: #EF4444;
+      background: #FEF2F2;
+      color: #991B1B;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFF;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #E5E7EB;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1F2937;
+      color: #FFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .hero { padding: 18px; }
+      .stage-text-area { padding: 18px 14px; }
+      .controls-bar { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-logo">⭐</div>
+        <div>
+          <h1>StarReads 小星分级绘本馆</h1>
+          <span>仿 RAZ 互动英语分级阅读 · 点词拼读 · 跟读测验</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="star-pill" title="累计阅读星星">⭐ <span id="starCount">0</span></div>
+        <button class="btn btn-primary" onclick="openCreator()">✨ AI 创作绘本</button>
+        <button class="btn btn-soft" onclick="exportLibrary()" title="导出全部绘本 JSON">📤 导出</button>
+        <button class="btn btn-soft" onclick="document.getElementById('importInput').click()" title="导入绘本 JSON">📥 导入</button>
+        <input id="importInput" type="file" accept=".json" class="hidden" onchange="importLibrary(event)" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="homeView">
+      <div class="hero">
+        <div>
+          <h2>每天 10 分钟，像刷 RAZ 一样轻松读绘本 📚</h2>
+          <p>专为小学低年级打造：内置 Level aa – C 原创矢量插画绘本，支持<strong>逐句朗读、点词自然拼读拆解、麦克风跟读回放</strong>与<strong>课后小测验</strong>。零素材依赖，打开即读。</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="statBooks">6</div>
+            <div class="stat-label">馆藏绘本</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statDone">0</div>
+            <div class="stat-label">已完成</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="level-bar" id="levelBar">
+        <button class="level-tab active" data-level="ALL" onclick="filterLevel('ALL')">全部级别</button>
+        <button class="level-tab" data-level="aa" onclick="filterLevel('aa')">Level aa · 启蒙词组</button>
+        <button class="level-tab" data-level="A" onclick="filterLevel('A')">Level A · 简单短句</button>
+        <button class="level-tab" data-level="B" onclick="filterLevel('B')">Level B · 句型复现</button>
+        <button class="level-tab" data-level="C" onclick="filterLevel('C')">Level C · 故事与科普</button>
+      </div>
+
+      <div class="book-grid" id="bookGrid"></div>
+    </section>
+
+    <!-- READER VIEW -->
+    <section id="readerView" class="reader-wrap hidden">
+      <div class="reader-header">
+        <div class="reader-title-group">
+          <button class="btn btn-soft" onclick="goHome()">← 返回书架</button>
+          <span id="readerLevelBadge" class="level-badge" style="position:static;">Level A</span>
+          <h2 id="readerBookTitle">Book Title</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-soft" id="btnToggleCn" onclick="toggleTranslation()">👁️ 隐藏中文</button>
+          <button class="btn btn-soft" id="btnSpeed" onclick="toggleSpeed()">🐢 语速 0.85x</button>
+          <button class="btn btn-blue" id="btnAutoPlay" onclick="toggleAutoPlay()">▶️ 自动连读</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 16%"></div>
+      </div>
+
+      <div class="book-stage">
+        <div class="stage-art" id="stageArt"></div>
+
+        <div class="stage-text-area">
+          <div class="sentence-box" id="sentenceBox"></div>
+          <div class="cn-translation" id="cnTranslation" onclick="revealTempCn()"></div>
+
+          <!-- Phonics Breakdown Box -->
+          <div class="phonics-card" id="phonicsCard">
+            <div>
+              <div style="font-size:12px; color:#6D28D9; font-weight:800; margin-bottom:6px;">🔤 自然拼读拆解（点击单词发单音）</div>
+              <div class="phonics-chunks" id="phonicsChunks"></div>
+            </div>
+            <div style="text-align:right;">
+              <div id="phonicsWordCn" style="font-size:15px; font-weight:800; color:#1F2937; margin-bottom:6px;"></div>
+              <button class="btn btn-purple" style="padding:6px 12px; font-size:13px;" onclick="speakCurrentWord()">🔊 再听一遍</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button class="btn btn-soft" id="btnPrev" onclick="prevPage()">⬅️ 上一页</button>
+
+          <div class="controls-center">
+            <button class="btn btn-primary" onclick="speakCurrentPage()">🔊 朗读本页</button>
+            <button class="btn btn-green" id="btnRecord" onclick="toggleRecord()">🎤 跟读录音</button>
+            <button class="btn btn-blue hidden" id="btnPlayRec" onclick="playRecording()">🎧 回放录音</button>
+          </div>
+
+          <button class="btn btn-primary" id="btnNext" onclick="nextPage()">下一页 ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="hidden">
+      <div class="reader-header" style="max-width:720px; margin:0 auto 16px;">
+        <button class="btn btn-soft" onclick="backToBook()">← 回到绘本</button>
+        <div style="font-weight:800; color:var(--primary);" id="quizProgressText">第 1 / 3 题</div>
+      </div>
+      <div class="quiz-card" id="quizCard"></div>
+    </section>
+  </main>
+
+  <!-- AI Creator Modal -->
+  <div class="modal-backdrop" id="creatorModal" onclick="if(event.target===this) closeCreator()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3>✨ AI 绘本创作工坊</h3>
+        <button class="btn btn-soft" style="padding:4px 10px;" onclick="closeCreator()">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+        输入任意主题，立即生成一本 5 页彩色插画分级绘本 + 3 道小测验并存入书架。支持<strong>免 Key 极速本地模板引擎</strong>，也可填入 OpenAI 兼容 API 实现大模型实时创作。
+      </p>
+
+      <div class="form-group">
+        <label>绘本主题（中英文均可，例如：小恐龙去公园 / Space Rocket / Sunny Farm）</label>
+        <input id="aiTopic" class="form-control" placeholder="例如：A Little Cat at the Zoo" />
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label>分级难度</label>
+          <select id="aiLevel" class="form-control">
+            <option value="aa">Level aa（极简词组）</option>
+            <option value="A" selected>Level A（简单短句）</option>
+            <option value="B">Level B（高频句型）</option>
+            <option value="C">Level C（短故事/科普）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>插画场景风格</label>
+          <select id="aiTheme" class="form-control">
+            <option value="park">🌳 阳光公园</option>
+            <option value="ocean">🐳 蓝色海洋</option>
+            <option value="space">🚀 星空宇宙</option>
+            <option value="farm">🌾 快乐农场</option>
+            <option value="home">🏠 温馨小家</option>
+          </select>
+        </div>
+      </div>
+
+      <details style="margin-bottom:16px; background:#F9FAFB; padding:12px; border-radius:12px; border:1px solid #E5E7EB;">
+        <summary style="font-size:13px; font-weight:700; cursor:pointer; color:#374151;">⚙️ 可选：配置自定义大模型 API（留空则使用内置引擎秒生成）</summary>
+        <div style="margin-top:12px;">
+          <div class="form-group">
+            <label>API Base URL（OpenAI 兼容接口）</label>
+            <input id="apiBaseUrl" class="form-control" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="form-group">
+            <label>API Key（仅保存在本地浏览器）</label>
+            <input id="apiKey" type="password" class="form-control" placeholder="sk-..." />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>模型名称</label>
+            <input id="apiModel" class="form-control" placeholder="gpt-4o-mini" />
+          </div>
+        </div>
+      </details>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-soft" onclick="closeCreator()">取消</button>
+        <button class="btn btn-primary" id="btnGenerate" onclick="generateBook()">✨ 立即生成绘本</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. SVG Illustration Engine (Zero external image assets)
+    // =========================================================
+    function makeSceneSVG(scene, badgeText = "") {
+      const palettes = {
+        sky: ["#BAE6FD", "#E0F2FE", "#86EFAC"],
+        sunset: ["#FDE68A", "#FECACA", "#A7F3D0"],
+        ocean: ["#7DD3FC", "#38BDF8", "#0284C7"],
+        space: ["#1E1B4B", "#312E81", "#4C1D95"],
+        home: ["#FEF3C7", "#FFFBEB", "#FDE68A"],
+        park: ["#BAE6FD", "#DCFCE7", "#4ADE80"],
+        farm: ["#FEF08A", "#BAE6FD", "#86EFAC"],
+        rain: ["#CBD5E1", "#94A3B8", "#64748B"]
+      };
+      const bg = palettes[scene.bg] || palettes.sky;
+      const isNight = scene.bg === "space";
+
+      let bgLayer = `
+        <defs>
+          <linearGradient id="g_${scene.id}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${bg[0]}"/>
+            <stop offset="65%" stop-color="${bg[1]}"/>
+            <stop offset="100%" stop-color="${bg[2]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#g_${scene.id})"/>
+      `;
+
+      // Sky elements
+      if (isNight) {
+        bgLayer += `
+          <circle cx="110" cy="80" r="34" fill="#FEF08A"/>
+          <circle cx="124" cy="72" r="30" fill="#1E1B4B"/>
+          <g fill="#FFF" opacity="0.85">
+            <circle cx="230" cy="60" r="3"/><circle cx="380" cy="95" r="2.5"/>
+            <circle cx="540" cy="55" r="3.5"/><circle cx="680" cy="85" r="2.5"/>
+            <circle cx="730" cy="150" r="2"/><circle cx="160" cy="170" r="2"/>
+            <circle cx="460" cy="40" r="2"/><circle cx="620" cy="140" r="3"/>
+          </g>
+        `;
+      } else if (scene.bg === "rain") {
+        bgLayer += `
+          <g fill="#E2E8F0">
+            <ellipse cx="220" cy="88" rx="75" ry="34"/><ellipse cx="270" cy="80" rx="55" ry="28"/>
+            <ellipse cx="560" cy="95" rx="85" ry="36"/><ellipse cx="620" cy="85" rx="55" ry="26"/>
+          </g>
+          <g stroke="#38BDF8" stroke-width="4" stroke-linecap="round" opacity="0.7">
+            <line x1="180" y1="140" x2="170" y2="175"/><line x1="250" y1="150" x2="240" y2="185"/>
+            <line x1="340" y1="130" x2="330" y2="165"/><line x1="510" y1="145" x2="500" y2="180"/>
+            <line x1="600" y1="135" x2="590" y2="170"/><line x1="670" y1="155" x2="660" y2="190"/>
+          </g>
+        `;
+      } else if (scene.bg !== "home" && scene.bg !== "ocean") {
+        bgLayer += `
+          <circle cx="690" cy="82" r="42" fill="#FDE047" opacity="0.95"/>
+          <circle cx="690" cy="82" r="56" fill="#FEF08A" opacity="0.35"/>
+          <g fill="#FFFFFF" opacity="0.88">
+            <ellipse cx="160" cy="84" rx="55" ry="24"/><ellipse cx="205" cy="78" rx="40" ry="22"/>
+            <ellipse cx="470" cy="70" rx="48" ry="20"/><ellipse cx="510" cy="66" rx="34" ry="18"/>
+          </g>
+        `;
+      }
+
+      // Ground / Floor / Waves
+      if (scene.bg === "ocean") {
+        bgLayer += `
+          <path d="M0,330 Q100,300 200,330 T400,330 T600,330 T800,330 L800,450 L0,450 Z" fill="#0369A1" opacity="0.55"/>
+          <path d="M0,370 Q120,340 240,370 T480,370 T720,370 T800,370 L800,450 L0,450 Z" fill="#075985" opacity="0.65"/>
+          <circle cx="140" cy="240" r="10" fill="#E0F2FE" opacity="0.5"/>
+          <circle cx="160" cy="200" r="6" fill="#E0F2FE" opacity="0.45"/>
+          <circle cx="660" cy="220" r="12" fill="#E0F2FE" opacity="0.45"/>
+        `;
+      } else if (scene.bg === "home") {
+        bgLayer += `
+          <rect x="0" y="330" width="800" height="120" fill="#FDE68A"/>
+          <line x1="0" y1="330" x2="800" y2="330" stroke="#F59E0B" stroke-width="4" opacity="0.4"/>
+          <rect x="60" y="70" width="130" height="110" rx="10" fill="#BAE6FD" stroke="#FFF" stroke-width="8"/>
+          <line x1="125" y1="70" x2="125" y2="180" stroke="#FFF" stroke-width="6"/>
+          <line x1="60" y1="125" x2="190" y2="125" stroke="#FFF" stroke-width="6"/>
+        `;
+      } else if (scene.bg === "space") {
+        bgLayer += `
+          <ellipse cx="400" cy="440" rx="460" ry="90" fill="#6366F1" opacity="0.45"/>
+          <circle cx="650" cy="140" r="36" fill="#FB923C"/>
+          <ellipse cx="650" cy="140" rx="64" ry="14" fill="none" stroke="#FDE68A" stroke-width="5" transform="rotate(-18 650 140)"/>
+        `;
+      } else {
+        bgLayer += `
+          <ellipse cx="180" cy="400" rx="340" ry="100" fill="#4ADE80"/>
+          <ellipse cx="640" cy="410" rx="320" ry="105" fill="#22C55E"/>
+        `;
+      }
+
+      // Main focal card + crisp emoji/vector artwork
+      const items = (scene.emojis || ["🌟"]).map((em, idx, arr) => {
+        const count = arr.length;
+        const spread = count === 1 ? 0 : (idx - (count - 1) / 2) * (count === 2 ? 170 : 145);
+        const x = 400 + spread;
+        const y = count === 1 ? 260 : (idx % 2 === 0 ? 255 : 275);
+        const size = count === 1 ? 142 : (count === 2 ? 116 : 96);
+        return `
+          <g transform="translate(${x}, ${y})">
+            <ellipse cx="0" cy="${size * 0.45}" rx="${size * 0.45}" ry="14" fill="rgba(0,0,0,0.12)"/>
+            <text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-size="${size}">${em}</text>
+          </g>
+        `;
+      }).join("");
+
+      const decor = scene.decor ? `
+        <text x="120" y="345" font-size="58">${scene.decor[0] || ""}</text>
+        <text x="680" y="345" font-size="58">${scene.decor[1] || ""}</text>
+      ` : "";
+
+      const labelSvg = scene.label ? `
+        <g transform="translate(400, 74)">
+          <rect x="-120" y="-24" width="240" height="44" rx="22" fill="rgba(255,255,255,0.88)"/>
+          <text x="0" y="3" text-anchor="middle" font-size="20" font-weight="800" fill="#1E293B">${scene.label}</text>
+        </g>
+      ` : "";
+
+      return `<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">${bgLayer}${decor}${items}${labelSvg}</svg>`;
+    }
+
+    // =========================================================
+    // 2. Built-in RAZ-Style Leveled Library (Level aa - C)
+    // =========================================================
+    const BUILTIN_BOOKS = [
+      {
+        id: "aa-red-things",
+        level: "aa",
+        title: "Red Things",
+        cnTitle: "红色的东西",
+        topic: "Colors · 颜色启蒙",
+        phonics: "Short vowel /e/ & CVC",
+        coverScene: { id: "c1", bg: "park", emojis: ["🍎", "🚗"], decor: ["🌷", "🐞"] },
+        pages: [
+          { en: "The red apple.", cn: "红苹果。", scene: { id: "p1_1", bg: "park", emojis: ["🍎"], decor: ["🌱", "🌼"] } },
+          { en: "The red car.", cn: "红色小汽车。", scene: { id: "p1_2", bg: "sky", emojis: ["🚗"], decor: ["🌳", "🌳"] } },
+          { en: "The red bug.", cn: "红色小瓢虫。", scene: { id: "p1_3", bg: "park", emojis: ["🐞"], decor: ["🍀", "🌷"] } },
+          { en: "The red hat.", cn: "红帽子。", scene: { id: "p1_4", bg: "home", emojis: ["🧢"], decor: ["🧸", "🎈"] } },
+          { en: "The red balloon.", cn: "红气球。", scene: { id: "p1_5", bg: "sky", emojis: ["🎈"], decor: ["☁️", "🐦"] } },
+          { en: "I like red!", cn: "我喜欢红色！", scene: { id: "p1_6", bg: "sunset", emojis: ["🍎", "🐞", "🎈"], decor: ["✨", "✨"] } }
+        ],
+        quiz: [
+          { q: "What color is the apple?", cn: "苹果是什么颜色的？", options: ["Red", "Blue", "Green"], answer: 0 },
+          { q: "Which animal is in the book?", cn: "书里出现了哪种小动物？", options: ["A big lion", "A red bug", "A grey whale"], answer: 1 },
+          { q: "What flies in the sky?", cn: "什么飞在天空中？", options: ["The red balloon", "The red bed", "The red cup"], answer: 0 }
+        ]
+      },
+      {
+        id: "a-my-pet-cat",
+        level: "A",
+        title: "My Pet Cat",
+        cnTitle: "我的宠物猫",
+        topic: "Animals · 宠物与动作",
+        phonics: "-at 词族 (cat, mat, hat)",
+        coverScene: { id: "c2", bg: "home", emojis: ["🐱", "🧶"], decor: ["🪴", "🛋️"] },
+        pages: [
+          { en: "I have a fat cat.", cn: "我有一只胖胖的猫。", scene: { id: "p2_1", bg: "home", emojis: ["🐱"], decor: ["🪴", "🧶"] } },
+          { en: "My cat sits on a mat.", cn: "我的猫坐在垫子上。", scene: { id: "p2_2", bg: "home", emojis: ["🐱", "🟫"], decor: ["🧸", "🪴"] } },
+          { en: "My cat likes to nap.", cn: "我的猫喜欢打盹。", scene: { id: "p2_3", bg: "sunset", emojis: ["😺", "💤"], decor: ["🌙", "⭐"] } },
+          { en: "My cat sees a red fish.", cn: "我的猫看见一条红鱼。", scene: { id: "p2_4", bg: "home", emojis: ["🐱", "🐠"], decor: ["💧", "🪴"] } },
+          { en: "My cat can jump and run!", cn: "我的猫会跳也会跑！", scene: { id: "p2_5", bg: "park", emojis: ["🐈", "🦋"], decor: ["🌼", "🌳"] } },
+          { en: "I love my little cat.", cn: "我爱我的小猫。", scene: { id: "p2_6", bg: "home", emojis: ["👧", "🐱", "❤️"], decor: ["✨", "✨"] } }
+        ],
+        quiz: [
+          { q: "Where does the cat sit?", cn: "小猫坐在哪里？", options: ["On a mat", "In a car", "On a tree"], answer: 0 },
+          { q: "What does the cat see?", cn: "小猫看见了什么？", options: ["A blue bird", "A red fish", "A yellow duck"], answer: 1 },
+          { q: "What can the cat do?", cn: "小猫会做什么？", options: ["Drive a bus", "Jump and run", "Read a book"], answer: 1 }
+        ]
+      },
+      {
+        id: "b-sunny-rainy",
+        level: "B",
+        title: "Sunny Day, Rainy Day",
+        cnTitle: "晴天与雨天",
+        topic: "Weather · 天气与生活",
+        phonics: "ai / ay 长元音 (rain, day, play)",
+        coverScene: { id: "c3", bg: "sky", emojis: ["☀️", "☔"], decor: ["🌈", "🌻"] },
+        pages: [
+          { en: "Today is a sunny day.", cn: "今天是个大晴天。", scene: { id: "p3_1", bg: "park", emojis: ["☀️", "🌻"], decor: ["🌳", "🦋"] } },
+          { en: "We can play ball in the park.", cn: "我们可以在公园里玩球。", scene: { id: "p3_2", bg: "park", emojis: ["👦", "⚽", "👧"], decor: ["🌳", "🌼"] } },
+          { en: "Look up! Big grey clouds come.", cn: "抬头看！大朵乌云飘来了。", scene: { id: "p3_3", bg: "rain", emojis: ["☁️", "⛈️"], decor: ["🌲", "🌲"] } },
+          { en: "Now it is a rainy day.", cn: "现在下雨啦。", scene: { id: "p3_4", bg: "rain", emojis: ["☔", "👢"], decor: ["💧", "💧"] } },
+          { en: "We stay home and read books.", cn: "我们待在家里看绘本。", scene: { id: "p3_5", bg: "home", emojis: ["📖", "☕"], decor: ["🛋️", "🪴"] } },
+          { en: "Look! A bright rainbow in the sky!", cn: "快看！天空中出现了一道亮丽的彩虹！", scene: { id: "p3_6", bg: "sky", emojis: ["🌈", "😄"], decor: ["🌻", "🦋"] } }
+        ],
+        quiz: [
+          { q: "What do they play on a sunny day?", cn: "晴天时他们玩什么？", options: ["Play ball", "Make snowmen", "Go skating"], answer: 0 },
+          { q: "What do they do on a rainy day?", cn: "下雨天他们在家里做什么？", options: ["Swim in the sea", "Read books", "Ride a bike"], answer: 1 },
+          { q: "What appears in the sky at the end?", cn: "最后天空中出现了什么？", options: ["A moon", "A rainbow", "A rocket"], answer: 1 }
+        ]
+      },
+      {
+        id: "b-farm-friends",
+        level: "B",
+        title: "Friends on the Farm",
+        cnTitle: "农场里的好朋友",
+        topic: "Farm · 动物与叫声",
+        phonics: "ee / oo 字母组合 (sheep, moo)",
+        coverScene: { id: "c4", bg: "farm", emojis: ["🐄", "🐑", "🦆"], decor: ["🌾", "🌻"] },
+        pages: [
+          { en: "Welcome to Grandpa's happy farm!", cn: "欢迎来到爷爷的快乐农场！", scene: { id: "p4_1", bg: "farm", emojis: ["🏡", "🚜"], decor: ["🌾", "🌻"] } },
+          { en: "The big cow says moo, moo.", cn: "大奶牛“哞哞”叫。", scene: { id: "p4_2", bg: "farm", emojis: ["🐄", "🥛"], decor: ["🌿", "🌼"] } },
+          { en: "The white sheep eats green grass.", cn: "小白羊吃着青青的草。", scene: { id: "p4_3", bg: "park", emojis: ["🐑", "🌿"], decor: ["🌳", "🌼"] } },
+          { en: "Three yellow ducks swim in the pond.", cn: "三只小黄鸭在池塘里游泳。", scene: { id: "p4_4", bg: "ocean", emojis: ["🦆", "🦆", "🦆"], decor: ["🪷", "💧"] } },
+          { en: "The pink pig sleeps in the sun.", cn: "粉红小猪在太阳下睡觉。", scene: { id: "p4_5", bg: "sunset", emojis: ["🐷", "💤"], decor: ["🌾", "☀️"] } },
+          { en: "All the farm friends are happy!", cn: "农场里的好朋友们都很开心！", scene: { id: "p4_6", bg: "farm", emojis: ["🐄", "🐑", "🐷"], decor: ["🎵", "✨"] } }
+        ],
+        quiz: [
+          { q: "What does the white sheep eat?", cn: "小白羊吃什么？", options: ["Green grass", "Red apples", "Ice cream"], answer: 0 },
+          { q: "How many ducks swim in the pond?", cn: "有几只鸭子在池塘游泳？", options: ["One", "Three", "Ten"], answer: 1 },
+          { q: "What is the pink pig doing?", cn: "粉红小猪在做什么？", options: ["Swimming", "Sleeping", "Running"], answer: 1 }
+        ]
+      },
+      {
+        id: "c-ocean-world",
+        level: "C",
+        title: "Under the Blue Sea",
+        cnTitle: "蓝色海底世界（科普）",
+        topic: "Non-fiction · 海洋科普",
+        phonics: "sh / wh / ea (shark, whale, sea)",
+        coverScene: { id: "c5", bg: "ocean", emojis: ["🐳", "🐢", "🐠"], decor: ["🪸", "🫧"] },
+        pages: [
+          { en: "The deep blue sea is full of life.", cn: "蔚蓝的深海里充满了生命。", scene: { id: "p5_1", bg: "ocean", emojis: ["🌊", "🐠", "🐡"], decor: ["🪸", "🫧"] } },
+          { en: "A giant whale is the biggest animal.", cn: "巨大的鲸鱼是海洋里最大的动物。", scene: { id: "p5_2", bg: "ocean", emojis: ["🐳"], decor: ["🫧", "🌊"] } },
+          { en: "A sea turtle has a hard shell on its back.", cn: "海龟的背上有一层坚硬的壳。", scene: { id: "p5_3", bg: "ocean", emojis: ["🐢"], decor: ["🌿", "🫧"] } },
+          { en: "An octopus has eight long arms to swim.", cn: "章鱼有八条长长的腕足用来游泳。", scene: { id: "p5_4", bg: "ocean", emojis: ["🐙"], decor: ["🪸", "🐚"] } },
+          { en: "Little clownfish hide in soft sea plants.", cn: "小小的小丑鱼躲在柔软的海葵里。", scene: { id: "p5_5", bg: "ocean", emojis: ["🐠", "🪸"], decor: ["🫧", "🐚"] } },
+          { en: "Let's keep our blue ocean clean!", cn: "让我们一起保护蔚蓝的海洋吧！", scene: { id: "p5_6", bg: "ocean", emojis: ["🌍", "🐳", "❤️"], decor: ["✨", "🫧"] } }
+        ],
+        quiz: [
+          { q: "Which animal is the biggest in the sea?", cn: "海洋里最大的动物是什么？", options: ["A clownfish", "A giant whale", "A small crab"], answer: 1 },
+          { q: "How many arms does an octopus have?", cn: "章鱼有几条腕足？", options: ["Four", "Six", "Eight"], answer: 2 },
+          { q: "What does a sea turtle have on its back?", cn: "海龟背上有什么？", options: ["A hard shell", "Big wings", "Long fur"], answer: 0 }
+        ]
+      },
+      {
+        id: "c-space-trip",
+        level: "C",
+        title: "Trip to the Moon",
+        cnTitle: "月球小旅行（科普）",
+        topic: "Science · 航天与太空",
+        phonics: "oo / ar / st (moon, star, blast)",
+        coverScene: { id: "c6", bg: "space", emojis: ["🚀", "🌕", "👨‍🚀"], decor: ["✨", "🪐"] },
+        pages: [
+          { en: "Three, two, one! The rocket blasts off!", cn: "三、二、一！火箭发射升空啦！", scene: { id: "p6_1", bg: "space", emojis: ["🚀", "🔥"], decor: ["⭐", "✨"] } },
+          { en: "We fly past shiny stars in dark space.", cn: "我们飞过漆黑太空中闪亮的星星。", scene: { id: "p6_2", bg: "space", emojis: ["🚀", "⭐", "✨"], decor: ["🪐", "☄️"] } },
+          { en: "Look back! Earth is a blue and green ball.", cn: "回头看！地球是一颗蓝绿相间的星球。", scene: { id: "p6_3", bg: "space", emojis: ["🌍"], decor: ["✨", "⭐"] } },
+          { en: "Now we land softly on the quiet Moon.", cn: "现在我们轻柔地降落在安静的月球上。", scene: { id: "p6_4", bg: "space", emojis: ["🌕", "👨‍🚀"], decor: ["🚩", "⭐"] } },
+          { en: "On the Moon, we can jump very high!", cn: "在月球上，我们可以跳得非常高！", scene: { id: "p6_5", bg: "space", emojis: ["👩‍🚀", "⬆️", "🌕"], decor: ["✨", "🪐"] } },
+          { en: "Space is amazing! Let's explore more.", cn: "太空太神奇了！让我们去探索更多奥秘。", scene: { id: "p6_6", bg: "space", emojis: ["🚀", "🪐", "🌍"], decor: ["⭐", "✨"] } }
+        ],
+        quiz: [
+          { q: "What colors is Earth from space?", cn: "从太空看地球是什么颜色？", options: ["Blue and green", "Pink and black", "Only yellow"], answer: 0 },
+          { q: "How can you jump on the Moon?", cn: "在月球上可以怎么跳？", options: ["Very high", "Cannot move", "Under water"], answer: 0 },
+          { q: "What takes us into space?", cn: "什么带我们飞入太空？", options: ["A yellow bus", "A fast rocket", "A little boat"], answer: 1 }
+        ]
+      }
+    ];
+
+    // Mini Dictionary for click-to-translate & phonics hints
+    const MINI_DICT = {
+      the: "这/那", red: "红色的", apple: "苹果", car: "汽车", bug: "小虫/瓢虫", hat: "帽子",
+      balloon: "气球", i: "我", like: "喜欢", have: "有", a: "一个", fat: "胖的", cat: "猫",
+      my: "我的", sits: "坐", on: "在…上", mat: "垫子", likes: "喜欢", to: "去/向", nap: "打盹",
+      sees: "看见", fish: "鱼", can: "能/会", jump: "跳", and: "和", run: "跑", love: "爱",
+      little: "小的", today: "今天", is: "是", sunny: "晴朗的", day: "天/日子", we: "我们",
+      play: "玩", ball: "球", in: "在…里", park: "公园", look: "看", up: "向上", big: "大的",
+      grey: "灰色的", clouds: "云朵", come: "来", now: "现在", it: "它", rainy: "下雨的",
+      stay: "待在", home: "家", read: "阅读", books: "书", bright: "明亮的", rainbow: "彩虹",
+      sky: "天空", welcome: "欢迎", happy: "快乐的", farm: "农场", cow: "奶牛", says: "说/叫",
+      moo: "哞哞", white: "白色的", sheep: "绵羊", eats: "吃", green: "绿色的", grass: "草",
+      three: "三", yellow: "黄色的", ducks: "鸭子", swim: "游泳", pond: "池塘", pink: "粉色的",
+      pig: "小猪", sleeps: "睡觉", sun: "太阳", all: "所有的", friends: "朋友", are: "是",
+      deep: "深的", blue: "蓝色的", sea: "大海", full: "充满", of: "的", life: "生命",
+      giant: "巨大的", whale: "鲸鱼", biggest: "最大的", animal: "动物", turtle: "海龟",
+      has: "有", hard: "坚硬的", shell: "壳", its: "它的", back: "背部", an: "一个",
+      octopus: "章鱼", eight: "八", long: "长的", arms: "腕足/手臂", clownfish: "小丑鱼",
+      hide: "躲藏", soft: "柔软的", plants: "植物", keep: "保持", our: "我们的", ocean: "海洋",
+      clean: "干净的", two: "二", one: "一", rocket: "火箭", blasts: "喷射", off: "起飞",
+      fly: "飞", past: "经过", shiny: "闪亮的", stars: "星星", dark: "黑暗的", space: "太空",
+      earth: "地球", land: "降落", softly: "轻柔地", quiet: "安静的", moon: "月球",
+      very: "非常", high: "高", amazing: "神奇的", explore: "探索", more: "更多"
+    };
+
+    // =========================================================
+    // 3. App State & Persistence
+    // =========================================================
+    const STORAGE_KEY = "starreads_state_v1";
+    let state = loadState();
+    let currentFilter = "ALL";
+    let currentBook = null;
+    let currentPageIdx = 0;
+    let showCn = true;
+    let speechRate = 0.85;
+    let autoPlay = false;
+    let activeWord = "";
+
+    // Quiz state
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    // Recorder state
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudioUrl = null;
+    let isRecording = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            stars: parsed.stars || 0,
+            completedIds: parsed.completedIds || [],
+            customBooks: parsed.customBooks || [],
+            apiConfig: parsed.apiConfig || { baseUrl: "", apiKey: "", model: "gpt-4o-mini" }
+          };
+        }
+      } catch (e) {}
+      return {
+        stars: 0,
+        completedIds: [],
+        customBooks: [],
+        apiConfig: { baseUrl: "", apiKey: "", model: "gpt-4o-mini" }
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStatsUI();
+    }
+
+    function getAllBooks() {
+      return [...state.customBooks, ...BUILTIN_BOOKS];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // =========================================================
+    // 4. Home / Bookshelf Rendering
+    // =========================================================
+    function updateStatsUI() {
+      document.getElementById("starCount").textContent = state.stars;
+      document.getElementById("statBooks").textContent = getAllBooks().length;
+      document.getElementById("statDone").textContent = state.completedIds.length;
+    }
+
+    function filterLevel(lv) {
+      currentFilter = lv;
+      document.querySelectorAll(".level-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.level === lv);
+      });
+      renderBookshelf();
+    }
+
+    function renderBookshelf() {
+      updateStatsUI();
+      const grid = document.getElementById("bookGrid");
+      const books = getAllBooks().filter(b => currentFilter === "ALL" || b.level === currentFilter);
+
+      grid.innerHTML = books.map(book => {
+        const isDone = state.completedIds.includes(book.id);
+        const lvClass = "lv-" + book.level;
+        return `
+          <article class="book-card" onclick="openBook('${book.id}')">
+            <div class="book-cover">
+              ${makeSceneSVG(book.coverScene || book.pages[0].scene)}
+              <span class="level-badge ${lvClass}">Level ${book.level}</span>
+              ${isDone ? `<span class="done-badge">⭐ 已完成</span>` : ""}
+            </div>
+            <div class="book-info">
+              <div class="book-title">${escapeHtml(book.title)}</div>
+              <div class="book-cn">${escapeHtml(book.cnTitle || "")} · ${book.pages.length} 页</div>
+              <div class="book-tags">
+                <span class="tag">${escapeHtml(book.topic || "分级阅读")}</span>
+                ${book.phonics ? `<span class="tag tag-phonics">🔤 ${escapeHtml(book.phonics)}</span>` : ""}
+                ${book.isCustom ? `<span class="tag tag-ai">✨ AI 创作</span>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    // =========================================================
+    // 5. Reader & Phonics Breakdown
+    // =========================================================
+    function openBook(bookId) {
+      const book = getAllBooks().find(b => b.id === bookId);
+      if (!book) return;
+      stopSpeech();
+      autoPlay = false;
+      updateAutoPlayBtn();
+      currentBook = book;
+      currentPageIdx = 0;
+
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("readerView").classList.remove("hidden");
+
+      const badge = document.getElementById("readerLevelBadge");
+      badge.textContent = "Level " + book.level;
+      badge.className = "level-badge lv-" + book.level;
+      document.getElementById("readerBookTitle").textContent = book.title;
+
+      renderPage();
+    }
+
+    function goHome() {
+      stopSpeech();
+      autoPlay = false;
+      stopRecordingIfNeeded();
+      document.getElementById("readerView").classList.add("hidden");
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      renderBookshelf();
+    }
+
+    function backToBook() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("readerView").classList.remove("hidden");
+      renderPage();
+    }
+
+    function renderPage() {
+      if (!currentBook) return;
+      const page = currentBook.pages[currentPageIdx];
+      const total = currentBook.pages.length;
+
+      document.getElementById("progressFill").style.width = `${((currentPageIdx + 1) / total) * 100}%`;
+      document.getElementById("stageArt").innerHTML = `
+        ${makeSceneSVG(page.scene)}
+        <div class="page-pill">${currentPageIdx + 1} / ${total}</div>
+      `;
+
+      // Tokenize sentence into clickable words
+      const tokens = page.en.split(/\s+/);
+      const sentenceEl = document.getElementById("sentenceBox");
+      sentenceEl.innerHTML = tokens.map((tok, i) => `
+        <span class="word-token" data-idx="${i}" onclick="onWordClick('${escapeHtml(tok)}', this)">${escapeHtml(tok)}</span>
+      `).join("");
+
+      const cnEl = document.getElementById("cnTranslation");
+      cnEl.textContent = page.cn || "";
+      cnEl.classList.toggle("cn-hidden", !showCn);
+
+      // Hide phonics box on page turn
+      document.getElementById("phonicsCard").classList.remove("show");
+
+      // Update nav buttons
+      document.getElementById("btnPrev").disabled = currentPageIdx === 0;
+      const btnNext = document.getElementById("btnNext");
+      if (currentPageIdx === total - 1) {
+        btnNext.textContent = "📝 课后小测验";
+      } else {
+        btnNext.textContent = "下一页 ➡️";
+      }
+
+      // Reset page recording playback button
+      resetRecordingUI();
+    }
+
+    function splitPhonics(word) {
+      const clean = word.toLowerCase().replace(/[^a-z]/g, "");
+      if (!clean) return [];
+      const digraphs = [
+        "igh", "tch", "ear", "air", "ing", "tion",
+        "sh", "ch", "th", "wh", "ph", "ck", "ng", "qu",
+        "ee", "ea", "oo", "ai", "ay", "oa", "ow", "ou", "ar", "or", "er", "ir", "ur"
+      ];
+      const chunks = [];
+      let i = 0;
+      while (i < clean.length) {
+        let matched = null;
+        for (const d of digraphs) {
+          if (clean.startsWith(d, i)) {
+            matched = d;
+            break;
+          }
+        }
+        if (matched) {
+          chunks.push({ text: matched, isDigraph: true });
+          i += matched.length;
+        } else {
+          chunks.push({ text: clean[i], isDigraph: false });
+          i += 1;
+        }
+      }
+      return chunks;
+    }
+
+    function onWordClick(rawToken, el) {
+      const clean = rawToken.replace(/[^a-zA-Z'-]/g, "");
+      if (!clean) return;
+      activeWord = clean;
+
+      document.querySelectorAll(".word-token").forEach(t => t.classList.remove("speaking"));
+      if (el) el.classList.add("speaking");
+
+      const chunks = splitPhonics(clean);
+      const chunksEl = document.getElementById("phonicsChunks");
+      chunksEl.innerHTML = chunks.map(c => `
+        <span class="p-chunk ${c.isDigraph ? "digraph" : ""}">
+          ${c.text}
+          <small>${c.isDigraph ? "组合音" : "单音"}</small>
+        </span>
+      `).join(`<span style="color:#9CA3AF;font-weight:800;">·</span>`);
+
+      const dictCn = MINI_DICT[clean.toLowerCase()] || "点击朗读跟读此词";
+      document.getElementById("phonicsWordCn").textContent = `${clean} · ${dictCn}`;
+      document.getElementById("phonicsCard").classList.add("show");
+
+      speakText(clean, Math.max(0.7, speechRate - 0.1));
+    }
+
+    function speakCurrentWord() {
+      if (activeWord) speakText(activeWord, Math.max(0.7, speechRate - 0.1));
+    }
+
+    function toggleTranslation() {
+      showCn = !showCn;
+      document.getElementById("btnToggleCn").textContent = showCn ? "👁️ 隐藏中文" : "👁️ 显示中文";
+      document.getElementById("cnTranslation").classList.toggle("cn-hidden", !showCn);
+    }
+
+    function revealTempCn() {
+      if (!showCn) {
+        document.getElementById("cnTranslation").classList.remove("cn-hidden");
+      }
+    }
+
+    function prevPage() {
+      if (currentPageIdx > 0) {
+        stopSpeech();
+        currentPageIdx--;
+        renderPage();
+      }
+    }
+
+    function nextPage() {
+      stopSpeech();
+      if (currentPageIdx < currentBook.pages.length - 1) {
+        currentPageIdx++;
+        renderPage();
+      } else {
+        autoPlay = false;
+        updateAutoPlayBtn();
+        startQuiz();
+      }
+    }
+
+    // =========================================================
+    // 6. Web Speech API TTS
+    // =========================================================
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.querySelectorAll(".word-token").forEach(t => t.classList.remove("speaking"));
+    }
+
+    function getEnglishVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      return voices.find(v => /en-US/i.test(v.lang) && /Samantha|Google|Natural|Aria|Jenny/i.test(v.name))
+          || voices.find(v => /en-US/i.test(v.lang))
+          || voices.find(v => /^en/i.test(v.lang))
+          || null;
+    }
+
+    function speakText(text, rate = speechRate, onEnd = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音合成");
+        return;
+      }
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = rate;
+      const v = getEnglishVoice();
+      if (v) utter.voice = v;
+      if (onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentPage(onDone = null) {
+      if (!currentBook) return;
+      const page = currentBook.pages[currentPageIdx];
+      const tokens = document.querySelectorAll(".word-token");
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音合成");
+        return;
+      }
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(page.en);
+      utter.lang = "en-US";
+      utter.rate = speechRate;
+      const v = getEnglishVoice();
+      if (v) utter.voice = v;
+
+      utter.onboundary = (e) => {
+        if (e.name === "word") {
+          const upTo = page.en.slice(0, e.charIndex).trim();
+          const idx = upTo ? upTo.split(/\s+/).length : 0;
+          tokens.forEach((el, i) => el.classList.toggle("speaking", i === idx));
+        }
+      };
+      utter.onend = () => {
+        tokens.forEach(el => el.classList.remove("speaking"));
+        if (onDone) onDone();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleSpeed() {
+      speechRate = speechRate === 0.85 ? 0.68 : (speechRate === 0.68 ? 1.0 : 0.85);
+      const label = speechRate === 0.68 ? "🐢 慢速 0.68x" : (speechRate === 0.85 ? "🐢 语速 0.85x" : "🐇 标准 1.0x");
+      document.getElementById("btnSpeed").textContent = label;
+    }
+
+    function updateAutoPlayBtn() {
+      const btn = document.getElementById("btnAutoPlay");
+      btn.textContent = autoPlay ? "⏹️ 停止连读" : "▶️ 自动连读";
+      btn.className = autoPlay ? "btn btn-danger" : "btn btn-blue";
+    }
+
+    function toggleAutoPlay() {
+      autoPlay = !autoPlay;
+      updateAutoPlayBtn();
+      if (autoPlay) {
+        runAutoPlayStep();
+      } else {
+        stopSpeech();
+      }
+    }
+
+    function runAutoPlayStep() {
+      if (!autoPlay || !currentBook) return;
+      speakCurrentPage(() => {
+        if (!autoPlay) return;
+        if (currentPageIdx < currentBook.pages.length - 1) {
+          setTimeout(() => {
+            if (!autoPlay) return;
+            currentPageIdx++;
+            renderPage();
+            runAutoPlayStep();
+          }, 900);
+        } else {
+          autoPlay = false;
+          updateAutoPlayBtn();
+          showToast("🎉 绘本连读完成！点击右下角进入课后小测验");
+        }
+      });
+    }
+
+    // =========================================================
+    // 7. Microphone Read-Along Recording
+    // =========================================================
+    function resetRecordingUI() {
+      stopRecordingIfNeeded();
+      if (recordedAudioUrl) {
+        URL.revokeObjectURL(recordedAudioUrl);
+        recordedAudioUrl = null;
+      }
+      document.getElementById("btnPlayRec").classList.add("hidden");
+      document.getElementById("btnRecord").innerHTML = "🎤 跟读录音";
+      document.getElementById("btnRecord").className = "btn btn-green";
+    }
+
+    function stopRecordingIfNeeded() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+      }
+    }
+
+    async function toggleRecord() {
+      if (isRecording) {
+        stopRecordingIfNeeded();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("当前环境不支持麦克风录音（需 HTTPS 或本地访问）");
+        return;
+      }
+      try {
+        stopSpeech();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+          recordedAudioUrl = URL.createObjectURL(blob);
+          document.getElementById("btnPlayRec").classList.remove("hidden");
+          document.getElementById("btnRecord").innerHTML = "🎤 重新跟读";
+          document.getElementById("btnRecord").className = "btn btn-green";
+          showToast("✅ 录音完成，点击“回放录音”听听自己的发音！");
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        document.getElementById("btnRecord").innerHTML = `<span class="rec-indicator"></span> 停止录音`;
+        document.getElementById("btnRecord").className = "btn btn-danger";
+      } catch (err) {
+        showToast("未获取麦克风权限，请在浏览器设置中允许麦克风");
+      }
+    }
+
+    function playRecording() {
+      if (!recordedAudioUrl) return;
+      const audio = new Audio(recordedAudioUrl);
+      audio.play();
+    }
+
+    // =========================================================
+    // 8. Post-Reading Quiz & Rewards
+    // =========================================================
+    function startQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      document.getElementById("readerView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const quiz = currentBook.quiz || [];
+      if (quizIdx >= quiz.length) {
+        renderQuizResult();
+        return;
+      }
+      quizAnswered = false;
+      const item = quiz[quizIdx];
+      document.getElementById("quizProgressText").textContent = `第 ${quizIdx + 1} / ${quiz.length} 题`;
+
+      document.getElementById("quizCard").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="quiz-q">${escapeHtml(item.q)}</div>
+            <div class="quiz-q-cn">${escapeHtml(item.cn || "")}</div>
+          </div>
+          <button class="btn btn-blue" onclick="speakText('${escapeHtml(item.q).replace(/'/g, "\\'")}')">🔊 读题</button>
+        </div>
+        <div class="quiz-options">
+          ${item.options.map((opt, idx) => `
+            <button class="quiz-opt" id="qopt_${idx}" onclick="answerQuiz(${idx})">
+              <span>${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</span>
+              <span class="opt-mark"></span>
+            </button>
+          `).join("")}
+        </div>
+        <div id="quizFooter" style="display:flex; justify-content:flex-end;"></div>
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = currentBook.quiz[quizIdx];
+      const isRight = idx === item.answer;
+      if (isRight) quizScore++;
+
+      item.options.forEach((_, i) => {
+        const btn = document.getElementById("qopt_" + i);
+        btn.disabled = true;
+        if (i === item.answer) {
+          btn.classList.add("correct");
+          btn.querySelector(".opt-mark").textContent = "✅";
+        } else if (i === idx && !isRight) {
+          btn.classList.add("wrong");
+          btn.querySelector(".opt-mark").textContent = "❌";
+        }
+      });
+
+      const isLast = quizIdx === currentBook.quiz.length - 1;
+      document.getElementById("quizFooter").innerHTML = `
+        <button class="btn btn-primary" onclick="quizIdx++; renderQuizQuestion();">
+          ${isLast ? "🎉 查看成绩" : "下一题 ➡️"}
+        </button>
+      `;
+    }
+
+    function renderQuizResult() {
+      const total = currentBook.quiz.length;
+      const earned = Math.max(1, quizScore * 2);
+      state.stars += earned;
+      if (!state.completedIds.includes(currentBook.id)) {
+        state.completedIds.push(currentBook.id);
+      }
+      saveState();
+
+      document.getElementById("quizProgressText").textContent = "测验完成";
+      document.getElementById("quizCard").innerHTML = `
+        <div style="text-align:center; padding:16px 0;">
+          <div style="font-size:68px; margin-bottom:10px;">${quizScore === total ? "🏆" : "🌟"}</div>
+          <h2 style="font-size:26px; font-weight:900; margin-bottom:8px;">太棒了！读完《${escapeHtml(currentBook.title)}》</h2>
+          <p style="font-size:16px; color:var(--muted); margin-bottom:18px;">
+            答对 <strong>${quizScore} / ${total}</strong> 题，获得 <strong style="color:#D97706;">+${earned} 颗星星 ⭐</strong>
+          </p>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-soft" onclick="openBook('${currentBook.id}')">🔄 再读一遍</button>
+            <button class="btn btn-primary" onclick="goHome()">📚 返回书架选下一本</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 9. AI Book Creator (Offline Smart Engine + Optional OpenAI API)
+    // =========================================================
+    function openCreator() {
+      document.getElementById("apiBaseUrl").value = state.apiConfig.baseUrl || "";
+      document.getElementById("apiKey").value = state.apiConfig.apiKey || "";
+      document.getElementById("apiModel").value = state.apiConfig.model || "gpt-4o-mini";
+      document.getElementById("creatorModal").classList.add("open");
+    }
+
+    function closeCreator() {
+      document.getElementById("creatorModal").classList.remove("open");
+    }
+
+    function buildOfflineBook(topicRaw, level, theme) {
+      const themeMap = {
+        park: { bg: "park", emojis: [["🌳", "☀️"], ["🦋", "🌼"], ["⚽", "🐶"], ["🧺", "🍎"], ["🌈", "😄"]], decor: ["🌱", "🌼"] },
+        ocean: { bg: "ocean", emojis: [["🐳", "🌊"], ["🐠", "🪸"], ["🐢", "🫧"], ["🐙", "🐚"], ["🌍", "❤️"]], decor: ["🪸", "🫧"] },
+        space: { bg: "space", emojis: [["🚀", "⭐"], ["🪐", "✨"], ["🌕", "👨‍🚀"], ["🌍", "🛰️"], ["🌟", "🎉"]], decor: ["⭐", "✨"] },
+        farm: { bg: "farm", emojis: [["🚜", "🌾"], ["🐄", "🥛"], ["🐑", "🌿"], ["🦆", "💧"], ["🐷", "☀️"]], decor: ["🌾", "🌻"] },
+        home: { bg: "home", emojis: [["🏠", "❤️"], ["🐱", "🧶"], ["📖", "☕"], ["🍎", "🥪"], ["🌙", "⭐"]], decor: ["🪴", "🧸"] }
+      };
+      const t = themeMap[theme] || themeMap.park;
+      const cleanTopic = topicRaw.trim() || "Happy Day";
+      const id = "custom-" + Date.now();
+
+      const templates = {
+        aa: [
+          { en: `Look! ${cleanTopic}.`, cn: `看！${cleanTopic}。` },
+          { en: "A big smile.", cn: "一个大大的微笑。" },
+          { en: "A bright sun.", cn: "明亮的太阳。" },
+          { en: "A happy friend.", cn: "快乐的好朋友。" },
+          { en: "I like it!", cn: "我喜欢它！" }
+        ],
+        A: [
+          { en: `Today is about ${cleanTopic}.`, cn: `今天的故事关于 ${cleanTopic}。` },
+          { en: "I see something fun here.", cn: "我在这里看见有趣的东西。" },
+          { en: "Look at the bright colors.", cn: "看看这些明亮的颜色。" },
+          { en: "My friend comes to play.", cn: "我的好朋友一起来玩。" },
+          { en: "We have a great time!", cn: "我们玩得真开心！" }
+        ],
+        B: [
+          { en: `Welcome to our ${cleanTopic} story!`, cn: `欢迎来到我们的 ${cleanTopic} 故事！` },
+          { en: "First, we look around with big eyes.", cn: "首先，我们睁大眼睛到处看看。" },
+          { en: "Next, we find a lovely surprise.", cn: "接着，我们发现了一个可爱的惊喜。" },
+          { en: "Then, we laugh and share together.", cn: "然后，我们一起大笑、一起分享。" },
+          { en: "What a wonderful day to remember!", cn: "真是值得记住的美好一天！" }
+        ],
+        C: [
+          { en: `Let's explore the world of ${cleanTopic}.`, cn: `让我们一起探索 ${cleanTopic} 的世界。` },
+          { en: "Every corner has something new to learn.", cn: "每个角落都有值得学习的新知识。" },
+          { en: "When we look closely, we ask good questions.", cn: "当我们仔细观察时，会提出很棒的问题。" },
+          { en: "Good friends help each other along the way.", cn: "好朋友们一路上互相帮助。" },
+          { en: "Reading opens the door to big adventures!", cn: "阅读为我们打开大冒险的大门！" }
+        ]
+      };
+
+      const lines = templates[level] || templates.A;
+      return {
+        id,
+        level,
+        title: cleanTopic,
+        cnTitle: `AI 创作 · ${cleanTopic}`,
+        topic: "AI 定制绘本",
+        phonics: "自定义分级练习",
+        isCustom: true,
+        coverScene: { id: id + "_c", bg: t.bg, emojis: t.emojis[0], decor: t.decor, label: cleanTopic.slice(0, 18) },
+        pages: lines.map((line, i) => ({
+          en: line.en,
+          cn: line.cn,
+          scene: { id: `${id}_p${i}`, bg: t.bg, emojis: t.emojis[i], decor: t.decor }
+        })),
+        quiz: [
+          { q: `What is this book about?`, cn: "这本绘本是关于什么的？", options: [cleanTopic, "A rainy winter", "Sleeping all day"], answer: 0 },
+          { q: "How do the friends feel in the story?", cn: "故事里的朋友们感觉如何？", options: ["Happy", "Angry", "Scared"], answer: 0 },
+          { q: "Did you read all 5 pages?", cn: "你把 5 页都认真读完了吗？", options: ["Yes, I did!", "No, not yet", "Maybe later"], answer: 0 }
+        ]
+      };
+    }
+
+    async function generateBook() {
+      const topic = document.getElementById("aiTopic").value.trim() || "Sunny Adventure";
+      const level = document.getElementById("aiLevel").value;
+      const theme = document.getElementById("aiTheme").value;
+
+      const baseUrl = document.getElementById("apiBaseUrl").value.trim().replace(/\/+$/, "");
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("apiModel").value.trim() || "gpt-4o-mini";
+
+      state.apiConfig = { baseUrl, apiKey, model };
+      saveState();
+
+      const btn = document.getElementById("btnGenerate");
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在创作中...";
+
+      try {
+        let newBook = null;
+        if (baseUrl && apiKey) {
+          const prompt = `Create a 5-page RAZ-style children's English graded picture book for Level ${level} about "${topic}".
+Return ONLY valid JSON with this exact schema:
+{
+  "title": "Short English Title",
+  "cnTitle": "中文书名",
+  "phonics": "Target phonics rule",
+  "pages": [
+    {"en": "Simple English sentence for Level ${level}", "cn": "中文翻译", "emojis": ["🐱","☀️"]}
+  ],
+  "quiz": [
+    {"q": "Simple question?", "cn": "中文问题", "options": ["A","B","C"], "answer": 0}
+  ]
+}`;
+          const resp = await fetch(`${baseUrl}/chat/completions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model,
+              temperature: 0.7,
+              messages: [{ role: "user", content: prompt }]
+            })
+          });
+          if (!resp.ok) throw new Error("API HTTP " + resp.status);
+          const data = await resp.json();
+          const content = data.choices?.[0]?.message?.content || "";
+          const jsonMatch = content.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error("Invalid JSON from API");
+          const parsed = JSON.parse(jsonMatch[0]);
+          const id = "custom-" + Date.now();
+          newBook = {
+            id,
+            level,
+            title: parsed.title || topic,
+            cnTitle: parsed.cnTitle || topic,
+            topic: "AI 定制绘本",
+            phonics: parsed.phonics || "AI 拼读定制",
+            isCustom: true,
+            coverScene: { id: id + "_c", bg: theme, emojis: parsed.pages?.[0]?.emojis || ["✨", "📚"], decor: ["✨", "⭐"] },
+            pages: (parsed.pages || []).slice(0, 6).map((p, i) => ({
+              en: p.en,
+              cn: p.cn,
+              scene: { id: `${id}_p${i}`, bg: theme, emojis: p.emojis || ["🌟"], decor: ["✨", "⭐"] }
+            })),
+            quiz: (parsed.quiz || []).slice(0, 3)
+          };
+        } else {
+          newBook = buildOfflineBook(topic, level, theme);
+        }
+
+        state.customBooks.unshift(newBook);
+        saveState();
+        closeCreator();
+        renderBookshelf();
+        showToast(`🎉 新绘本《${newBook.title}》已加入书架！`);
+        openBook(newBook.id);
+      } catch (err) {
+        console.error(err);
+        const fallback = buildOfflineBook(topic, level, theme);
+        state.customBooks.unshift(fallback);
+        saveState();
+        closeCreator();
+        renderBookshelf();
+        showToast("API 调用失败，已自动使用本地引擎生成绘本！");
+        openBook(fallback.id);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ 立即生成绘本";
+      }
+    }
+
+    // =========================================================
+    // 10. Import / Export JSON Library
+    // =========================================================
+    function exportLibrary() {
+      const data = JSON.stringify({ version: 1, books: getAllBooks() }, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "starreads-library.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("📤 书库 JSON 已导出");
+    }
+
+    function importLibrary(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (parsed.books || []);
+          const existingIds = new Set(getAllBooks().map(b => b.id));
+          let added = 0;
+          list.forEach(b => {
+            if (b && b.title && Array.isArray(b.pages) && !existingIds.has(b.id)) {
+              b.id = b.id || ("imp-" + Date.now() + "-" + added);
+              b.isCustom = true;
+              state.customBooks.unshift(b);
+              added++;
+            }
+          });
+          saveState();
+          renderBookshelf();
+          showToast(added > 0 ? `📥 成功导入 ${added} 本绘本！` : "没有发现新的绘本可导入");
+        } catch (e) {
+          showToast("导入失败：JSON 格式无效");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    // Keyboard navigation in reader
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("readerView").classList.contains("hidden")) return;
+      if (e.key === "ArrowRight") nextPage();
+      if (e.key === "ArrowLeft") prevPage();
+      if (e.key === " ") { e.preventDefault(); speakCurrentPage(); }
+    });
+
+    // Init
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+    renderBookshelf();
+  </script>
+</body>
+</html>
